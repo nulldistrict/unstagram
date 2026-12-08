@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Instagram DMs (Direct) via instagram.com's own GraphQL queries.
  *

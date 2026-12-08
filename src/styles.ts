@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * The visual language of Instagram's web UI: system font, thin gray separators, a blue
  * primary button, gray secondary buttons, destructive actions in red text, round avatars

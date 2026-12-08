@@ -3,6 +3,7 @@
 A tool for Instagram that you paste into your browser's developer console. Nothing to install, no extension, no password: it uses the Instagram session that is already open in your browser.
 
 **Website:** https://nulldistrict.github.io/unstagram/ (copy the script with one click)
+Mirrors: [Codeberg Pages](https://erenkaplan.codeberg.page/unstagram/) · [SourceHut Pages](https://erenkaplan.srht.site/unstagram/)
 
 ## Features
 
@@ -63,16 +64,28 @@ src/
   listview.ts   list component with search, selection and paging
   settings.ts   settings and whitelist (localStorage)
   styles.ts     overlay styles
-site/           website (GitHub Pages)
+site/           website
+scripts/
+  build.mjs           esbuild bundle
+  publish-pages.sh    publishes the website to Codeberg and SourceHut Pages
 ```
 
-The website is deployed to GitHub Pages by [.github/workflows/pages.yml](.github/workflows/pages.yml) on every push to `main`: it builds the script and publishes `site/` together with `unstagram.js`.
+### Website
+
+- **GitHub Pages** is deployed by [.github/workflows/pages.yml](.github/workflows/pages.yml) on every push to `main`: it builds the script and publishes `site/` together with `unstagram.js`.
+- **Codeberg Pages and SourceHut Pages** are published from your machine with `npm run pages` (or `npm run pages -- codeberg` / `npm run pages -- sourcehut`). The working tree must be clean.
+  - Codeberg serves the repository's `pages` branch; each run replaces it with one new commit holding the built site.
+  - SourceHut needs the [`hut`](https://sr.ht/~xenrox/hut/) CLI, logged in once with `hut init`.
 
 ## Mirrors
 
 - GitHub: https://github.com/nulldistrict/unstagram
 - Codeberg: https://codeberg.org/erenkaplan/unstagram
 - SourceHut: https://git.sr.ht/~erenkaplan/unstagram
+
+## License
+
+[GPL-3.0-or-later](LICENSE). Copyright © 2026 Eren Kaplan.
 
 ## Credits
 

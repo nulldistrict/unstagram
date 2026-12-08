@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { ActivityDriver, ActivityItem, ActivityKind } from "./activity";
 import { IgUser, currentUserId, iterFollowers, iterFollowing, unfollow } from "./api";
 import { DmMessage, DmThread, iterMyMessages, iterThreads, messageDate, unsendMessage } from "./direct";

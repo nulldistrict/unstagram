@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { getCookie } from "./utils";
 
 /** App id used by the instagram.com web client */

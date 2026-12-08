@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { ApiError } from "./api";
 import { settings } from "./settings";
 import { AbortError, formatDuration, randomBetween, wait } from "./utils";

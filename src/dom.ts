@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, any> & { style?: Partial<CSSStyleDeclaration> };
 

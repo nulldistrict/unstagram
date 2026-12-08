@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 export const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export const randomBetween = (min: number, max: number) =>

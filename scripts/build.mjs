@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import * as esbuild from "esbuild";
 
 const watch = process.argv.includes("--watch");
@@ -10,6 +11,7 @@ const options = {
   minify: !watch,
   outfile: "dist/unstagram.js",
   legalComments: "none",
+  banner: { js: "/*! unstagram | GPL-3.0-or-later | https://github.com/nulldistrict/unstagram */" },
   logLevel: "info",
 };
 

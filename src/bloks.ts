@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * Capturing and replaying the activity page's "next page" Bloks request.
  *

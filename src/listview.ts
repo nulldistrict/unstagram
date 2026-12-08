@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import { clear, h } from "./dom";
 
 export interface ListViewOptions<T> {
