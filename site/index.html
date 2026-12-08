@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unstagram</title>
+<meta name="description" content="A script you paste into your browser console on instagram.com to unfollow non-followers and clean up likes, comments, reposts, story replies and DMs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23feda75'/%3E%3Cstop offset='.35' stop-color='%23fa7e1e'/%3E%3Cstop offset='.6' stop-color='%23d62976'/%3E%3Cstop offset='1' stop-color='%234f5bd5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='url(%23g)' stroke-width='3'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-weight='700' font-size='15' text-anchor='middle' fill='%23888'%3Eu%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff; --fg: #0a0a0a; --muted: #6b6b6b; --line: #e3e3e3; --soft: #f4f4f4;
+    --blue: #0095f6; --blue-hover: #1877f2; --red: #ed4956; --ok: #2e9e5b;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000000; --fg: #f5f5f5; --muted: #a8a8a8; --line: #262626; --soft: #121212; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--fg); }
+  .brand:hover { text-decoration: none; }
+  .mark {
+    width: 30px; height: 30px; border-radius: 50%; padding: 2.5px; display: grid;
+    background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75);
+  }
+  .mark::after { content: "u"; display: grid; place-items: center; border-radius: 50%; background: var(--bg); font-size: 15px; line-height: 1; padding-bottom: 2px; }
+  .toplinks { display: flex; gap: 18px; font-size: 14px; }
+  .toplinks a { color: var(--muted); }
+
+  .hero { text-align: center; padding: 64px 0 40px; }
+  .hero h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.02em; }
+  .hero p { color: var(--muted); font-size: 18px; margin: 0 auto 28px; max-width: 560px; }
+  .copy {
+    font: inherit; font-weight: 600; font-size: 17px; border: 0; border-radius: 10px; cursor: pointer;
+    background: var(--blue); color: #fff; padding: 14px 28px; display: inline-flex; align-items: center; gap: 10px;
+  }
+  .copy:hover { background: var(--blue-hover); }
+  .copy:disabled { opacity: .5; cursor: default; }
+  .copy.done { background: var(--ok); }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 12px; min-height: 20px; }
+  .meta button { font: inherit; background: none; border: 0; color: var(--blue); cursor: pointer; padding: 0; }
+
+  section { padding: 36px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin: 0 0 20px; font-weight: 600; }
+
+  ol.steps { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: 16px; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start; }
+  ol.steps li::before {
+    content: counter(s); width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+    display: grid; place-items: center; font-weight: 600; font-size: 14px;
+  }
+  ol.steps b { display: block; }
+  ol.steps span { color: var(--muted); font-size: 15px; }
+  kbd { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card b { display: block; margin-bottom: 4px; }
+  .card span { color: var(--muted); font-size: 14px; }
+
+  ul.notes { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; display: grid; gap: 8px; }
+  ul.notes strong { color: var(--fg); }
+
+  details { border: 1px solid var(--line); border-radius: 12px; }
+  summary { cursor: pointer; padding: 12px 16px; font-weight: 600; font-size: 15px; }
+  pre { margin: 0; padding: 12px 16px; border-top: 1px solid var(--line); max-height: 260px; overflow: auto; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: grid; gap: 6px; }
+  footer a { color: var(--muted); text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>unstagram</a>
+    <nav class="toplinks">
+      <a href="#how">How to use</a>
+      <a href="https://github.com/nulldistrict/unstagram">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Clean up your Instagram<br>from the browser console</h1>
+    <p>Unfollow accounts that don't follow you back, and remove likes, comments, reposts, story replies and DMs in bulk. No install, no password.</p>
+    <button class="copy" id="copy" disabled>Loading script…</button>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <section id="how">
+    <h2>How to use</h2>
+    <ol class="steps">
+      <li><div><b>Copy the script</b><span>Press the button above. It goes to your clipboard.</span></div></li>
+      <li><div><b>Open instagram.com on a computer</b><span>Log in to the account you want to clean up. Phones don't have a developer console.</span></div></li>
+      <li><div><b>Open the console</b><span>Press <kbd>F12</kbd> or <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd> (Mac: <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>J</kbd>) and pick the <b style="display:inline">Console</b> tab.</span></div></li>
+      <li><div><b>Paste and press Enter</b><span>The first time, Chrome may ask you to type <kbd>allow pasting</kbd> first. The unstagram window opens on top of Instagram.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What it can do</h2>
+    <div class="grid">
+      <div class="card"><b>Following</b><span>Find who doesn't follow you back and unfollow them. Whitelist accounts you want to keep.</span></div>
+      <div class="card"><b>Likes</b><span>List every post you liked, even thousands, and unlike the ones you pick.</span></div>
+      <div class="card"><b>Comments</b><span>See all your comments in one place and delete them.</span></div>
+      <div class="card"><b>Reposts &amp; story replies</b><span>Remove your reposts, poll votes and emoji reactions.</span></div>
+      <div class="card"><b>Messages</b><span>Load your own messages from any chat, filter by date and unsend them for everyone.</span></div>
+      <div class="card"><b>Export</b><span>Search every list and download it as JSON.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Good to know</h2>
+    <ul class="notes">
+      <li><strong>It runs only in your browser.</strong> The script talks to instagram.com with the session you are already logged in with. Nothing is sent anywhere else.</li>
+      <li><strong>It goes slowly on purpose.</strong> Instagram restricts accounts that act too fast, so the script waits between actions and takes breaks. You can tune this in Settings.</li>
+      <li><strong>Deleting is permanent.</strong> Removed comments and likes, and unsent messages, cannot be brought back.</li>
+      <li><strong>Read before you paste.</strong> Pasting code into the console gives it access to your account. This script is open source; the full code is below and on the source repositories.</li>
+    </ul>
+  </section>
+
+  <section>
+    <details>
+      <summary>View the script</summary>
+      <pre id="code">Loading…</pre>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Source: <a href="https://github.com/nulldistrict/unstagram">GitHub</a> · <a href="https://codeberg.org/erenkaplan/unstagram">Codeberg</a> · <a href="https://git.sr.ht/~erenkaplan/unstagram">SourceHut</a></div>
+    <div>Not affiliated with Instagram or Meta. Use at your own risk.</div>
+  </div>
+</footer>
+
+<script>
+(async () => {
+  const btn = document.getElementById("copy");
+  const meta = document.getElementById("meta");
+  const code = document.getElementById("code");
+  let script = "";
+  try {
+    const res = await fetch("unstagram.js", { cache: "no-cache" });
+    if (!res.ok) throw new Error(res.status);
+    script = await res.text();
+  } catch (e) {
+    btn.textContent = "Script unavailable";
+    meta.textContent = "Could not load the script. Build it from the source repository instead.";
+    code.textContent = "";
+    return;
+  }
+  code.textContent = script;
+  btn.disabled = false;
+  btn.textContent = "Copy script";
+  meta.textContent = `${(script.length / 1024).toFixed(1)} KB · built from the main branch`;
+
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = script;
+    ta.style.cssText = "position:fixed;opacity:0";
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  };
+  let timer;
+  btn.addEventListener("click", async () => {
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(script);
+      ok = true;
+    } catch {
+      ok = fallback();
+    }
+    clearTimeout(timer);
+    btn.classList.toggle("done", ok);
+    btn.textContent = ok ? "Copied ✓" : "Copy failed — open “View the script” below";
+    timer = setTimeout(() => {
+      btn.classList.remove("done");
+      btn.textContent = "Copy script";
+    }, 2500);
+  });
+})();
+</script>
+</body>
+</html>
